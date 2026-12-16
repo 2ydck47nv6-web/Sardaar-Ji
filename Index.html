@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sardaar Ji - Digital QR Menu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #fffaf0; }
+        .punjabi-font { font-family: 'Rozha One', serif; }
+        .tandoori-bg { background: linear-gradient(135deg, #7c1313 0%, #4a0707 100%); }
+        .kesar-gradient { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="text-gray-800 pb-24">
+
+    <!-- Top Restaurant Banner -->
+    <header class="tandoori-bg text-white shadow-xl border-b-4 border-amber-500 relative">
+        <div class="container mx-auto px-4 py-5 flex justify-between items-center">
+            <div>
+                <div class="flex items-center space-x-2">
+                    <span class="text-3xl">👳‍♂️</span>
+                    <h1 class="text-3xl md:text-4xl punjabi-font text-amber-400 tracking-wide">SARDAAR JI</h1>
+                </div>
+                <p class="text-xs text-amber-100 tracking-widest mt-0.5">ASLI PUNJABI SWAD • TANDOOR & TADKA</p>
+            </div>
+            <button onclick="toggleAdmin()" class="text-xs bg-amber-500 hover:bg-amber-400 text-black font-bold px-3 py-1.5 rounded-full shadow">
+                <span id="adminBtnText">🔒 Admin</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ADMIN CONTROL PANEL (Hidden for Customers) -->
+    <section id="adminPanel" class="hidden bg-gray-900 text-white p-4 border-b-4 border-amber-500">
+        <div class="container mx-auto max-w-xl space-y-4">
+            <div class="flex justify-between items-center">
+                <h2 class="text-lg font-bold text-amber-400">👑 Sardaar Ji Admin Panel</h2>
+                <button onclick="logoutAdmin()" class="text-xs bg-red-600 px-3 py-1 rounded font-semibold">Logout</button>
+            </div>
+
+            <!-- Add / Edit Dish Form -->
+            <div class="bg-gray-800 p-4 rounded-xl border border-gray-700">
+                <h3 id="formTitle" class="font-semibold text-amber-300 mb-3 text-sm">➕ Add New Dish to Menu</h3>
+                <input type="hidden" id="editDishId">
+                
+                <div class="space-y-2.5 text-sm">
+                    <input type="text" id="dishName" placeholder="Dish Name (e.g. Special Butter Chicken)" class="w-full p-2 rounded bg-gray-700 text-white">
+                    
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="number" id="dishPrice" placeholder="Price in ₹ (e.g. 280)" class="p-2 rounded bg-gray-700 text-white">
+                        <select id="dishType" class="p-2 rounded bg-gray-700 text-white">
+                            <option value="Veg">🟢 Pure Veg</option>
+                            <option value="Non-Veg">🔴 Non-Veg</option>
+                        </select>
+                    </div>
+
+                    <select id="dishCategory" class="w-full p-2 rounded bg-gray-700 text-white">
+                        <option value="Starters">🔥 Starters & Tandoor</option>
+                        <option value="Main Course">🍛 Main Course</option>
+                        <option value="Breads">🫓 Roti & Naan</option>
+                        <option value="Drinks">🥛 Lassi & Beverages</option>
+                        <option value="Desserts">🍨 Desserts</option>
+                    </select>
+
+                    <input type="text" id="dishDesc" placeholder="Short description (e.g. Half / Full, Cooked in rich butter gravy)" class="w-full p-2 rounded bg-gray-700 text-white">
+
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1">Dish Photo (Optional - Choose from Phone):</label>
+                        <input type="file" id="dishPhoto" accept="image/*" class="w-full text-xs text-gray-300 file:mr-2 file:py-1 file:px-3 file:rounded file:border-0 file:bg-amber-500 file:text-black file:font-semibold">
+                    </div>
+
+                    <input type="text" id="waNumber" placeholder="Restaurant WhatsApp Number (with 91)" value="919876543210" class="w-full p-2 rounded bg-gray-700 text-white text-xs">
+
+                    <div class="flex space-x-2 pt-1">
+                        <button onclick="saveDish()" id="saveDishBtn" class="w-full bg-green-600 hover:bg-green-500 text-white font-bold py-2 rounded">Save Dish</button>
+                        <button onclick="resetForm()" id="cancelEditBtn" class="hidden bg-gray-600 text-white px-4 py-2 rounded">Cancel</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- QR Code Generator for Tables -->
+            <div class="bg-gray-800 p-4 rounded-xl border border-gray-700 text-center">
+                <h3 class="font-semibold text-amber-300 mb-2 text-sm">📱 Print Your Restaurant QR Code</h3>
+                <p class="text-xs text-gray-400 mb-3">Paste your live website link below to generate your Table QR Code:</p>
+                <div class="flex space-x-2 mb-3">
+                    <input type="text" id="qrUrlInput" placeholder="https://sardaar-ji.tiiny.site" class="w-full p-2 rounded bg-gray-700 text-white text-xs">
+                    <button onclick="generateQR()" class="kesar-gradient text-black font-bold px-3 py-2 rounded text-xs whitespace-nowrap">Get QR</button>
+                </div>
+                <div id="qrBox" class="bg-white p-4 rounded-xl inline-block text-black shadow-lg">
+                    <p class="punjabi-font text-xl text-red-900">SARDAAR JI</p>
+                    <p class="text-[10px] font-bold text-gray-600 mb-2">SCAN FOR DIGITAL MENU</p>
+                    <img id="qrImage" src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=https://example.com" alt="QR Code" class="mx-auto w-36 h-36">
+                    <p class="text-[10px] text-amber-700 font-semibold mt-2">🍽️ Order straight from your table!</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Search & Veg/Non-Veg Filter Bar -->
+    <section class="sticky top-0 z-40 bg-[#fffaf0] shadow-sm pt-3 pb-2 px-4 border-b border-amber-200">
+        <div class="container mx-auto max-w-2xl">
+            <div class="flex gap-2 mb-3">
+                <input type="text" id="searchInput" oninput="renderMenu()" placeholder="🔍 Search Butter Chicken, Naan, Lassi..." class="w-full px-3 py-2 rounded-lg border border-amber-300 text-sm focus:outline-none focus:border-red-800 bg-white">
+                <select id="dietFilter" onchange="renderMenu()" class="px-2 py-2 rounded-lg border border-amber-300 text-xs font-semibold bg-white">
+                    <option value="All">All</option>
+                    <option value="Veg">🟢 Veg Only</option>
+                    <option value="Non-Veg">🔴 Non-Veg</option>
+                </select>
+            </div>
+
+            <!-- Horizontal Category Tabs -->
+            <div class="flex space-x-2 overflow-x-auto no-scrollbar pb-1" id="categoryTabs">
+                <button onclick="setCategory('All')" class="cat-btn bg-red-900 text-amber-300 px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shadow">All Items</button>
+                <button onclick="setCategory('Starters')" class="cat-btn bg-amber-100 text-red-950 px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap">🔥 Starters</button>
+                <button onclick="setCategory('Main Course')" class="cat-btn bg-amber-100 text-red-950 px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap">🍛 Main Course</button>
+                <button onclick="setCategory('Breads')" class="cat-btn bg-amber-100 text-red-950 px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap">🫓 Breads & Naan</button>
+                <button onclick="setCategory('Drinks')" class="cat-btn bg-amber-100 text-red-950 px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap">🥛 Lassi & Drinks</button>
+                <button onclick="setCategory('Desserts')" class="cat-btn bg-amber-100 text-red-950 px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap">🍨 Desserts</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Menu List Container -->
+    <main class="container mx-auto max-w-2xl px-4 py-4">
+        <div id="menuContainer" class="space-y-3">
+            <!-- Dishes load here dynamically -->
+        </div>
+    </main>
+
+    <!-- Bottom Floating Order Summary Bar (For Customers) -->
+    <div id="cartBar" class="hidden fixed bottom-0 left-0 right-0 tandoori-bg text-white p-3 shadow-2xl border-t-2 border-amber-400 z-50">
+        <div class="container mx-auto max-w-2xl flex justify-between items-center">
+            <div>
+                <p class="text-xs text-amber-200"><span id="cartCount">0</span> Items Selected</p>
+                <p class="text-lg font-bold text-amber-400">Total: ₹<span id="cartTotal">0</span></p>
+            </div>
+            <div class="flex items-center space-x-2">
+                <input type="number" id="tableNum" placeholder="Table No." class="w-20 p-2 rounded bg-white text-black text-xs font-bold text-center">
+                <button onclick="sendWhatsAppOrder()" class="kesar-gradient text-black font-bold px-4 py-2 rounded-lg text-xs shadow">
+                    📲 Send Order
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isAdmin = false;
+        let selectedCategory = 'All';
+        let cart = {};
+
+        // Default Punjabi Menu Items for Sardaar Ji
+        const defaultDishes = [
+            {
+                id: 1,
+                name: "Sardaar Ji Special Butter Chicken",
+                price: 340,
+                type: "Non-Veg",
+                category: "Main Course",
+                desc: "Boneless tandoori chicken simmered in rich makhmali tomato-butter gravy.",
+                photo: "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=400&q=80"
+            },
+            {
+                id: 2,
+                name: "Amritsari Paneer Tikka",
+                price: 240,
+                type: "Veg",
+                category: "Starters",
+                desc: "Fresh cottage cheese cubes marinated in hung curd & Punjabi spices, roasted in clay tandoor.",
+                photo: "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=400&q=80"
+            },
+            {
+                id: 3,
+                name: "Dal Makhani (Slow Cooked 12 Hrs)",
+                price: 210,
+                type: "Veg",
+                category: "Main Course",
+                desc: "Black lentils tempered with desi ghee, white butter, and fresh cream.",
+                photo: "https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=400&q=80"
+            },
+            {
+                id: 4,
+                name: "Stuffed Amritsari Kulcha / Butter Garlic Naan",
+                price: 65,
+                type: "Veg",
+                category: "Breads",
+                desc: "Crispy clay-oven bread topped with coriander and rich Amul butter.",
+                photo: "https://images.unsplash.com/photo-1626074353765-517a681e40be?auto=format&fit=crop&w=400&q=80"
+            },
+            {
+                id: 5,
+                name: "Patiala Shahi Malai Lassi",
+                price: 90,
+                type: "Veg",
+                category: "Drinks",
+                desc: "Thick traditional sweet Punjabi lassi topped with dry fruits and rabri malai.",
+                photo: "https://images.unsplash.com/photo-1571934811356-5cc061b6821f?auto=format&fit=crop&w=400&q=80"
+            }
+        ];
+
+        window.onload = function() {
+            if (!localStorage.getItem('sardaarji_menu')) {
+                localStorage.setItem('sardaarji_menu', JSON.stringify(defaultDishes));
+            }
+            document.getElementById('qrUrlInput').value = window.location.href;
+            generateQR();
+            renderMenu();
+        };
+
+        // Admin Login (PIN: 1234)
+        function toggleAdmin() {
+            if (isAdmin) {
+                document.getElementById('adminPanel').classList.toggle('hidden');
+                return;
+            }
+            const pin = prompt("Enter Sardaar Ji Owner Password (Default: 1234):");
+            if (pin === "1234") {
+                isAdmin = true;
+                document.getElementById('adminPanel').classList.remove('hidden');
+                document.getElementById('adminBtnText').innerText = "⚙️ Admin Open";
+                renderMenu();
+            } else if (pin !== null) {
+                alert("Incorrect Password! Only Admin can edit menu & prices.");
+            }
+        }
+
+        function logoutAdmin() {
+            isAdmin = false;
+            document.getElementById('adminPanel').classList.add('hidden');
+            document.getElementById('adminBtnText').innerText = "🔒 Admin";
+            resetForm();
+            renderMenu();
+        }
+
+        // Add or Update Dish
+        function saveDish() {
+            const editId = document.getElementById('editDishId').value;
+            const name = document.getElementById('dishName').value.trim();
+            const price = parseFloat(document.getElementById('dishPrice').value);
+            const type = document.getElementById('dishType').value;
+            const category = document.getElementById('dishCategory').value;
+            const desc = document.getElementById('dishDesc').value.trim();
+            const fileInput = document.getElementById('dishPhoto');
+            const waNum = document.getElementById('waNumber').value.trim();
+
+            if (waNum) localStorage.setItem('sardaarji_wa', waNum);
+
+            if (!name || isNaN(price)) {
+                alert("Please enter Dish Name and Price!");
+                return;
+            }
+
+            let menu = JSON.parse(localStorage.getItem('sardaarji_menu')) || [];
+
+            const finalizeSave = (photoData) => {
+                if (editId) {
+                    // Update existing dish
+                    menu = menu.map(item => {
+                        if (item.id == editId) {
+                            return {
+                                ...item,
+                                name, price, type, category, desc,
+                                photo: photoData || item.photo
+                            };
+                        }
+                        return item;
+                    });
+                    alert("Dish Updated Successfully!");
+                } else {
+                    // Add new dish
+                    menu.unshift({
+                        id: Date.now(),
+                        name, price, type, category, desc,
+                        photo: photoData || "https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=400&q=80"
+                    });
+                    alert("New Dish Added to Menu!");
+                }
+
+                localStorage.setItem('sardaarji_menu', JSON.stringify(menu));
+                resetForm();
+                renderMenu();
+            };
+
+            if (fileInput.files.length > 0) {
+                const reader = new FileReader();
+                reader.onload = (e) => finalizeSave(e.target.result);
+                reader.readAsDataURL(fileInput.files[0]);
+            } else {
+                finalizeSave(null);
+            }
+        }
+
+        // Load Dish into Form for Editing
+        function editDish(id) {
+            const menu = JSON.parse(localStorage.getItem('sardaarji_menu')) || [];
+            const dish = menu.find(d => d.id === id);
+            if (!dish) return;
+
+            document.getElementById('editDishId').value = dish.id;
+            document.getElementById('dishName').value = dish.name;
+            document.getElementById('dishPrice').value = dish.price;
+            document.getElementById('dishType').value = dish.type;
+            document.getElementById('dishCategory').value = dish.category;
+            document.getElementById('dishDesc').value = dish.desc;
+
+            document.getElementById('formTitle').innerText = "✏️ Edit Dish: " + dish.name;
+            document.getElementById('saveDishBtn').innerText = "Update Dish & Price";
+            document.getElementById('cancelEditBtn').classList.remove('hidden');
+            document.getElementById('adminPanel').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Quick Price Change Button
+        function quickEditPrice(id) {
+            let menu = JSON.parse(localStorage.getItem('sardaarji_menu')) || [];
+            const dish = menu.find(d => d.id === id);
+            if (!dish) return;
+
+            const newPrice = prompt(`Enter new price for "${dish.name}" (Current: ₹${dish.price}):`, dish.price);
+            if (newPrice !== null && !isNaN(parseFloat(newPrice))) {
+                dish.price = parseFloat(newPrice);
+                localStorage.setItem('sardaarji_menu', JSON.stringify(menu));
+                renderMenu();
+            }
+        }
+
+        function deleteDish(id) {
+            if (confirm("Are you sure you want to delete this dish from Sardaar Ji menu?")) {
+                let menu = JSON.parse(localStorage.getItem('sardaarji_menu')) || [];
+                menu = menu.filter(d => d.id !== id);
+                localStorage.setItem('sardaarji_menu', JSON.stringify(menu));
+                renderMenu();
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('editDishId').value = '';
+            document.getElementById('dishName').value = '';
+            document.getElementById('dishPrice').value = '';
+            document.getElementById('dishDesc').value = '';
+            document.getElementById('dishPhoto').value = '';
+            document.getElementById('formTitle').innerText = "➕ Add New Dish to Menu";
+            document.getElementById('saveDishBtn').innerText = "Save Dish";
+            document.getElementById('cancelEditBtn').classList.add('hidden');
+        }
+
+        function setCategory(cat) {
+            selectedCategory = cat;
+            renderMenu();
+        }
+
+        // Render Digital Menu
+        function renderMenu() {
+            const container = document.getElementById('menuContainer');
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const diet = document.getElementById('dietFilter').value;
+            const menu = JSON.parse(localStorage.getItem('sardaarji_menu')) || [];
+
+            container.innerHTML = '';
+
+            const filtered = menu.filter(d => {
+                const matchCat = selectedCategory === 'All' || d.category === selectedCategory;
+                const matchDiet = diet === 'All' || d.type === diet;
+                const matchSearch = d.name.toLowerCase().includes(search) || d.desc.toLowerCase().includes(search);
+                return matchCat && matchDiet && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<p class="text-center text-gray-500 py-8 text-sm">No dishes found in this section.</p>`;
+                return;
+            }
+
+            filtered.forEach(d => {
+                const vegBadge = d.type === 'Veg' 
+                    ? `<span class="inline-block border border-green-600 p-0.5 rounded-sm"><span class="block w-2 h-2 bg-green-600 rounded-full"></span></span>`
+                    : `<span class="inline-block border border-red-600 p-0.5 rounded-sm"><span class="block w-2 h-2 bg-red-600 rounded-full"></span></span>`;
+
+                const qty = cart[d.id] || 0;
+
+                const adminControls = isAdmin ? `
+                    <div class="mt-3 pt-2 border-t border-gray-200 flex space-x-2">
+                        <button onclick="quickEditPrice(${d.id})" class="bg-amber-500 text-black text-xs font-bold px-2.5 py-1 rounded">₹ Change Price</button>
+                        <button onclick="editDish(${d.id})" class="bg-blue-600 text-white text-xs px-2.5 py-1 rounded">✏️ Edit Dish</button>
+                        <button onclick="deleteDish(${d.id})" class="bg-red-600 text-white text-xs px-2.5 py-1 rounded">🗑️ Delete</button>
+                    </div>
+                ` : '';
+
+                container.innerHTML += `
+                    <div class="bg-white rounded-xl p-3.5 shadow-sm border border-amber-200/80 flex justify-between gap-3">
+                        <div class="flex-1">
+                            <div class="flex items-center space-x-1.5">
+                                ${vegBadge}
+                                <span class="text-[10px] font-semibold uppercase tracking-wider text-amber-800 bg-amber-100 px-2 py-0.5 rounded">${d.category}</span>
+                            </div>
+                            <h3 class="font-bold text-gray-900 text-base mt-1">${d.name}</h3>
+                            <p class="font-bold text-red-800 text-sm mt-0.5">₹${d.price}</p>
+                            <p class="text-xs text-gray-500 mt-1 leading-relaxed">${d.desc}</p>
+                            ${adminControls}
+                        </div>
+                        <div class="flex flex-col items-center justify-between w-28">
+                            <img src="${d.photo}" alt="${d.name}" class="w-24 h-24 object-cover rounded-lg shadow border border-gray-100">
+                            <div class="flex items-center bg-red-900 text-white rounded-lg overflow-hidden shadow mt-2">
+                                <button onclick="updateCart(${d.id}, -1)" class="px-2.5 py-1 font-bold text-amber-300">-</button>
+                                <span class="px-2 text-xs font-bold">${qty}</span>
+                                <button onclick="updateCart(${d.id}, 1)" class="px-2.5 py-1 font-bold text-amber-300">+</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // Customer Cart & Table Order Functions
+        function updateCart(id, change) {
+            cart[id] = (cart[id] || 0) + change;
+            if (cart[id] <= 0) delete cart[id];
+            renderMenu();
+            updateCartBar();
+        }
+
+        function updateCartBar() {
+            const menu = JSON.parse(localStorage.getItem('sardaarji_menu')) || [];
+            let count = 0;
+            let total = 0;
+
+            for (const id in cart) {
+                const dish = menu.find(d => d.id == id);
+                if (dish) {
+                    count += cart[id];
+                    total += dish.price * cart[id];
+                }
+            }
+
+            document.getElementById('cartCount').innerText = count;
+            document.getElementById('cartTotal').innerText = total;
+            document.getElementById('cartBar').classList.toggle('hidden', count === 0);
+        }
+
+        function sendWhatsAppOrder() {
+            const menu = JSON.parse(localStorage.getItem('sardaarji_menu')) || [];
+            const table = document.getElementById('tableNum').value || "Takeaway";
+            const waNum = localStorage.getItem('sardaarji_wa') || "919876543210";
+
+            let msg = `👳‍♂️ *New Order - Sardaar Ji*\n*Table No:* ${table}\n\n*Items:*\n`;
+            let total = 0;
+
+            for (const id in cart) {
+                const dish = menu.find(d => d.id == id);
+                if (dish) {
+                    const sub = dish.price * cart[id];
+                    total += sub;
+                    msg += `• ${dish.name} x ${cart[id]} = ₹${sub}\n`;
+                }
+            }
+            msg += `\n*Total Bill: ₹${total}*`;
+            window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        // QR Code Generator
+        function generateQR() {
+            const url = document.getElementById('qrUrlInput').value || window.location.href;
+            document.getElementById('qrImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(url)}`;
+        }
+    </script>
+</body>
+</html>
